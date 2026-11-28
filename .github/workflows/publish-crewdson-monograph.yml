@@ -16,25 +16,24 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and verify the finished monograph
+      - name: Download and verify the current 3D monograph
         run: |
           curl --fail --location --retry 3 \
-            "https://d2ol7oe51mr4n9.cloudfront.net/user_3JA2qCVLlfF8CAeHDzJ3fRo4flt/d4a69cae-4f07-4200-86a3-c0a7b83c83a3.zip" \
+            "https://d2ol7oe51mr4n9.cloudfront.net/user_3JA2qCVLlfF8CAeHDzJ3fRo4flt/f0a27c6e-0a11-485f-90af-5d9fdfe81b65.zip" \
             --output monograph.zip
           mkdir site
           unzip -q monograph.zip -d site
           test -s site/index.html
-          test -s site/assets/world/scene-01.mp4
-          test -s site/assets/world/scene-01-mobile.mp4
-          test -s site/assets/student-photos/room-original.png
-          test -s site/assets/student-photos/window-original.jpg
-          test -s site/assets/student-photos/woodland-original.jpg
-          test -s site/assets/audio/monograph-score.mp3
-          test -s site/assets/audio/book-impact.mp3
-          test -s site/assets/audio/page-turn.mp3
+          test -s site/.nojekyll
+          grep -q "Gregory Crewdson" site/index.html
+          grep -q "A familiar room" site/index.html
+          grep -q "Looking outside" site/index.html
+          grep -q "Among the trees" site/index.html
+          grep -q "The Mattress" site/index.html
+          grep -q "student-response-page" site/index.html
           touch site/.nojekyll
 
-      - name: Publish site files to the public static branch
+      - name: Publish the self-contained HTML site to the public static branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -44,6 +43,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --all
-          git commit -m "Publish Crewdson monograph"
+          git commit -m "Publish current 3D Crewdson monograph"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPOSITORY}.git"
           git push --force origin HEAD:site
